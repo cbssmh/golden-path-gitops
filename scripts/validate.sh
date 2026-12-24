@@ -43,7 +43,7 @@ validate_artifacts() {
   grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/service-a.yaml >/dev/null
   grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/service-a-identity.yaml >/dev/null
   grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/dev-resource-governance.yaml >/dev/null
-  grep -F "targetRevision: ${GITOPS_ADMISSION_TARGET_REVISION}" applications/root/dev-admission.yaml >/dev/null
+  grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/dev-admission.yaml >/dev/null
   grep -F "image: ${SERVICE_A_IMAGE}" services/service-a/base/deployment.yaml >/dev/null
   for label in name instance version managed-by part-of; do
     if ! grep -R -E "app\.kubernetes\.io/${label}:" services/service-a \

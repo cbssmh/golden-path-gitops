@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/part-of: golden-path-platform
 spec:
   policyName: golden-path-deployment-contract
-  validationActions: [Warn, Audit]
+  validationActions: [Deny, Audit]
   matchResources:
     namespaceSelector:
       matchLabels:

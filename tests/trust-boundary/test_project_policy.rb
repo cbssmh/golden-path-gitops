@@ -7,7 +7,6 @@ require "yaml"
 ROOT = File.expand_path("../..", __dir__)
 EXPECTED_REPOSITORY = "https://github.com/cbssmh/golden-path-gitops.git"
 EXPECTED_SERVER = "https://kubernetes.default.svc"
-EXPECTED_REVISION = "v0.4.0"
 CONFIG_VALUES = File.readlines(File.join(ROOT, "config/values.env"), chomp: true).each_with_object({}) do |line, values|
   next if line.empty? || line.start_with?("#")
 
@@ -17,7 +16,7 @@ CONFIG_VALUES = File.readlines(File.join(ROOT, "config/values.env"), chomp: true
 
   values[key] = value
 end.freeze
-EXPECTED_ADMISSION_REVISION = CONFIG_VALUES.fetch("GITOPS_ADMISSION_TARGET_REVISION").freeze
+EXPECTED_REVISION = CONFIG_VALUES.fetch("GITOPS_TARGET_REVISION").freeze
 EXPECTED_NAMESPACE_KINDS = [
   ["", "ConfigMap"],
   ["", "Service"],
@@ -59,7 +58,7 @@ def group_kind(resource)
   [group, resource.fetch("kind")]
 end
 
-assert(EXPECTED_ADMISSION_REVISION.match?(/\Av\d+\.\d+\.\d+\z/), "configured admission revision must be an immutable semantic version tag")
+assert(EXPECTED_REVISION.match?(/\Av\d+\.\d+\.\d+\z/), "configured revision must be an immutable semantic version tag")
 
 project = document("projects/golden-path-service-a.yaml")
 spec = project.fetch("spec")
@@ -143,7 +142,7 @@ assert(admission_kinds == expected_admission_kinds, "admission project must allo
 admission_application = document("applications/root/dev-admission.yaml")
 assert(admission_application.dig("spec", "project") == "golden-path-dev-admission", "admission Application must use its dedicated project")
 assert(admission_application.dig("spec", "source", "repoURL") == EXPECTED_REPOSITORY, "admission source repository is not exact")
-assert(admission_application.dig("spec", "source", "targetRevision") == EXPECTED_ADMISSION_REVISION, "admission Application must target #{EXPECTED_ADMISSION_REVISION}")
+assert(admission_application.dig("spec", "source", "targetRevision") == EXPECTED_REVISION, "admission Application must target #{EXPECTED_REVISION}")
 assert(admission_application.dig("spec", "source", "path") == "platform/admission/dev", "admission source path changed")
 assert(admission_application.dig("spec", "destination") == {"server" => EXPECTED_SERVER, "namespace" => "dev"}, "admission destination must be in-cluster dev")
 assert(admission_application.dig("spec", "syncPolicy", "automated") == {"prune" => true, "selfHeal" => false}, "admission prune/selfHeal policy changed")
