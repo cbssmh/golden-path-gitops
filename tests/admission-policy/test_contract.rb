@@ -149,24 +149,24 @@ puts "PASS: resource CEL requires CPU and memory requests and limits through typ
 assert(binding.dig("metadata", "name") == "golden-path-deployment-contract-dev", "unexpected binding name")
 assert(binding.dig("metadata", "annotations", "argocd.argoproj.io/sync-wave") == "1", "binding must follow its policy")
 assert(binding.dig("spec", "policyName") == "golden-path-deployment-contract", "binding references the wrong policy")
-assert(binding.dig("spec", "validationActions") == %w[Warn Audit], "initial binding must use Warn and Audit only")
+assert(binding.dig("spec", "validationActions") == %w[Deny Audit], "binding must reject (Deny) and record (Audit) violations")
 assert(binding.dig("spec", "matchResources", "namespaceSelector", "matchLabels") == NAMESPACE_SELECTOR, "binding namespace selector changed")
 
 namespace = render("environments/dev").fetch(0)
 assert(namespace.dig("metadata", "name") == "dev", "admission selector must be placed on Namespace/dev")
 assert(NAMESPACE_SELECTOR.all? { |key, value| namespace.dig("metadata", "labels", key) == value }, "Namespace/dev admission opt-in label is missing")
-puts "PASS: binding is Warn/Audit and selects only explicitly opted-in namespaces"
+puts "PASS: binding is Deny/Audit and selects only explicitly opted-in namespaces"
 
 workload = render("services/service-a/overlays/dev")
 deployment = workload.find { |resource| resource["kind"] == "Deployment" }
 assert(deployment, "rendered workload is missing its Deployment")
-assert(deployment_violations(deployment).empty?, "compliant Service A Deployment failed the GP-6 contract")
-puts "PASS: compliant Service A Deployment satisfies the GP-6 admission contract"
+assert(deployment_violations(deployment).empty?, "compliant Service A Deployment failed the contract")
+puts "PASS: compliant Service A Deployment satisfies the admission contract"
 
 missing_resources_fixture = YAML.load_file(File.join(ROOT, "tests/fixtures/admission-policy/forbidden/missing-resources.yaml"))
 missing_resources_candidate = apply_patch(deployment, missing_resources_fixture.fetch("patch"))
 assert(deployment_violations(missing_resources_candidate) == ["resources"], "missing resources must fail only the resource contract")
-puts "PASS: Deployment without resources fails the GP-6 resource contract"
+puts "PASS: Deployment without resources fails the resource contract"
 
 fixture_paths = Dir.glob(FIXTURES).sort
 assert(fixture_paths.length == 9, "expected exactly nine admission-policy negative fixtures")
@@ -179,4 +179,4 @@ fixture_paths.each do |path|
   puts "PASS: denied fixture #{fixture.fetch('name')} (#{expected})"
 end
 
-puts "PASS: GP-6 ValidatingAdmissionPolicy contract is TEST-VERIFIED / STATIC"
+puts "PASS: ValidatingAdmissionPolicy contract passed"

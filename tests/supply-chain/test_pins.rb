@@ -32,4 +32,4 @@ end
 
 abort("FAIL: #{failures.join('; ')}") unless failures.empty?
 
-puts 'PASS: SC-1 GitOps supply-chain pins are enforced.'
+puts 'PASS: GitOps supply-chain pins are enforced.'

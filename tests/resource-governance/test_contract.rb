@@ -188,4 +188,4 @@ fixture_paths.each do |path|
   puts "PASS: denied fixture #{fixture.fetch('name')} (#{expected})"
 end
 
-puts "PASS: GP-4 resource governance contract is TEST-VERIFIED / STATIC"
+puts "PASS: resource governance contract passed"

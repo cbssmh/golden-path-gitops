@@ -13,7 +13,7 @@ spec:
   project: golden-path-service-a
   source:
     repoURL: https://github.com/cbssmh/golden-path-gitops.git
-    targetRevision: v0.4.0
+    targetRevision: v0.7.0
     path: services/service-a/overlays/dev
   destination:
     server: https://kubernetes.default.svc
