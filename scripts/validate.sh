@@ -4,12 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT_DIR}"
 # shellcheck source=/dev/null
-source "${ROOT_DIR}/config/values.env"
-# shellcheck source=/dev/null
 source "${ROOT_DIR}/ci/tool-versions.env"
 
 validate_rendering() {
-  "${ROOT_DIR}/scripts/configure.sh" --check
   for path in \
     applications/root \
     projects \
@@ -36,15 +33,10 @@ validate_artifacts() {
     echo "FAIL: latest image tags are forbidden." >&2
     exit 1
   fi
-  if [[ "${SERVICE_A_IMAGE}" != *@sha256:* ]]; then
+  if ! grep -q -E 'image: ghcr\.io/cbssmh/[^ ]+@sha256:[0-9a-f]{64}' services/service-a/base/deployment.yaml; then
     echo "FAIL: Service A image must use an OCI digest." >&2
     exit 1
   fi
-  grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/service-a.yaml >/dev/null
-  grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/service-a-identity.yaml >/dev/null
-  grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/dev-resource-governance.yaml >/dev/null
-  grep -F "targetRevision: ${GITOPS_TARGET_REVISION}" applications/root/dev-admission.yaml >/dev/null
-  grep -F "image: ${SERVICE_A_IMAGE}" services/service-a/base/deployment.yaml >/dev/null
   for label in name instance version managed-by part-of; do
     if ! grep -R -E "app\.kubernetes\.io/${label}:" services/service-a \
       --include='*.yaml' >/dev/null; then
@@ -52,7 +44,7 @@ validate_artifacts() {
       exit 1
     fi
   done
-  echo "PASS: artifact, revision, and label validation completed."
+  echo "PASS: image and label validation completed."
 }
 
 validate_schemas() {
@@ -84,7 +76,7 @@ validate_whitespace() {
 
 echo "== Render validation =="
 validate_rendering
-echo "== GP-2A through GP-6 and SC-1 static contracts =="
+echo "== Static contracts =="
 validate_contracts
 echo "== Artifact and image contract =="
 validate_artifacts

@@ -101,7 +101,7 @@ workload = render("services/service-a/overlays/dev")
 deployment = workload.find { |resource| resource["kind"] == "Deployment" }
 assert(deployment, "rendered Service A workload is missing its Deployment")
 assert(workload_violations(deployment).empty?, "hardened Service A Deployment failed the contract")
-puts "PASS: hardened Service A Deployment satisfies the GP-3 workload contract"
+puts "PASS: hardened Service A Deployment satisfies the workload contract"
 
 namespace = render("environments/dev").fetch(0)
 labels = namespace.dig("metadata", "labels") || {}
@@ -127,4 +127,4 @@ fixture_paths.each do |path|
   puts "PASS: denied fixture #{fixture.fetch('name')} (#{expected})"
 end
 
-puts "PASS: GP-3 workload security contract is TEST-VERIFIED / STATIC"
+puts "PASS: workload security contract passed"

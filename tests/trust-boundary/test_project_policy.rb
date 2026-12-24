@@ -7,16 +7,8 @@ require "yaml"
 ROOT = File.expand_path("../..", __dir__)
 EXPECTED_REPOSITORY = "https://github.com/cbssmh/golden-path-gitops.git"
 EXPECTED_SERVER = "https://kubernetes.default.svc"
-CONFIG_VALUES = File.readlines(File.join(ROOT, "config/values.env"), chomp: true).each_with_object({}) do |line, values|
-  next if line.empty? || line.start_with?("#")
-
-  key, value = line.split("=", 2)
-  raise "invalid config entry: #{line}" if value.nil?
-  raise "duplicate config key: #{key}" if values.key?(key)
-
-  values[key] = value
-end.freeze
-EXPECTED_REVISION = CONFIG_VALUES.fetch("GITOPS_TARGET_REVISION").freeze
+# Every Application must use the same release tag.
+EXPECTED_REVISION = YAML.load_file(File.join(ROOT, "applications/root/service-a.yaml")).dig("spec", "source", "targetRevision").to_s.freeze
 EXPECTED_NAMESPACE_KINDS = [
   ["", "ConfigMap"],
   ["", "Service"],
@@ -231,4 +223,4 @@ puts "PASS: platform identity project permits only ServiceAccount in dev"
 puts "PASS: platform governance project permits only ResourceQuota and LimitRange in dev"
 puts "PASS: platform admission project permits only VAP and VAP binding cluster resources"
 puts "PASS: root ownership graph, namespace handoff, ServiceAccount, and resource governance are statically verified"
-puts "PASS: GP-2A trust-boundary policy is TEST-VERIFIED / STATIC"
+puts "PASS: trust-boundary policy passed"

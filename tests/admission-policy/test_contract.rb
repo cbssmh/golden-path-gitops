@@ -160,13 +160,13 @@ puts "PASS: binding is Deny/Audit and selects only explicitly opted-in namespace
 workload = render("services/service-a/overlays/dev")
 deployment = workload.find { |resource| resource["kind"] == "Deployment" }
 assert(deployment, "rendered workload is missing its Deployment")
-assert(deployment_violations(deployment).empty?, "compliant Service A Deployment failed the GP-6 contract")
-puts "PASS: compliant Service A Deployment satisfies the GP-6 admission contract"
+assert(deployment_violations(deployment).empty?, "compliant Service A Deployment failed the contract")
+puts "PASS: compliant Service A Deployment satisfies the admission contract"
 
 missing_resources_fixture = YAML.load_file(File.join(ROOT, "tests/fixtures/admission-policy/forbidden/missing-resources.yaml"))
 missing_resources_candidate = apply_patch(deployment, missing_resources_fixture.fetch("patch"))
 assert(deployment_violations(missing_resources_candidate) == ["resources"], "missing resources must fail only the resource contract")
-puts "PASS: Deployment without resources fails the GP-6 resource contract"
+puts "PASS: Deployment without resources fails the resource contract"
 
 fixture_paths = Dir.glob(FIXTURES).sort
 assert(fixture_paths.length == 9, "expected exactly nine admission-policy negative fixtures")
@@ -179,4 +179,4 @@ fixture_paths.each do |path|
   puts "PASS: denied fixture #{fixture.fetch('name')} (#{expected})"
 end
 
-puts "PASS: GP-6 ValidatingAdmissionPolicy contract is TEST-VERIFIED / STATIC"
+puts "PASS: ValidatingAdmissionPolicy contract passed"

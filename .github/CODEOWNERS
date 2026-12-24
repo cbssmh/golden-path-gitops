@@ -4,9 +4,7 @@
 * @cbssmh
 /projects/ @cbssmh
 /applications/root/ @cbssmh
-/templates/applications/root/ @cbssmh
 /environments/ @cbssmh
-/config/ @cbssmh
 /scripts/ @cbssmh
 /tests/trust-boundary/ @cbssmh
 /tests/fixtures/trust-boundary/ @cbssmh
@@ -14,5 +12,4 @@
 /tests/fixtures/resource-governance/ @cbssmh
 /.github/ @cbssmh
 /services/service-a/ @cbssmh
-/templates/services/service-a/ @cbssmh
 /platform/resource-governance/ @cbssmh
